@@ -1,0 +1,50 @@
+PRD: Directly – Serverless P2P File Sharing
+
+1. Product Summary
+Directly is a high-performance web utility that enables instant, infinite-size file transfers between devices. By using the browser as a direct pipe, it bypasses the security risks and storage costs of traditional cloud services. It is a "Local-First" application that treats the browser like a professional file system.
+
+2. Technical Pillars (The "Senior" Engineering Stack)
+- Storage Engine: OPFS (Origin Private File System) to bypass RAM limits and handle 10GB+ files via FileSystemSyncAccessHandle.
+- Networking: WebRTC using DataChannels for encrypted, peer-to-peer streaming without a middle-man.
+- Threading: Web Workers to ensure the UI remains at 60fps during heavy encryption and file slicing.
+- Signaling: 100% Serverless "Manual Handshake" system using compressed, shareable SDP strings.
+
+3. Core Functional RequirementsA. 
+A. The "Smart" Handshake (Signaling)
+- Zero-Backend: Connection established by exchanging Base64 strings (Offers/Answers).
+- Compression: Use the Compression Streams API to shrink the SDP (Session Description Protocol) data for easier copy-pasting.
+- Visual Pairing: Generate a QR Code containing the compressed handshake data for seamless mobile-to-desktop pairing.
+
+B. High-Speed Streaming Logic
+- The Write Strategy: Incoming chunks ($64KB$) are piped to a Web Worker and written directly to the disk via OPFS.
+- Backpressure Management: The sender must monitor dataChannel.bufferedAmount. If it exceeds $16MB$, the transfer pauses to prevent memory overflow.
+- Integrity: Generate a SHA-256 hash of the file pre-transfer; the receiver verifies the hash post-write to ensure zero corruption.
+
+C. Privacy & Security
+- Encryption: Implementation of AES-256-GCM via the Web Crypto API.
+- Zero-Knowledge: No metadata (filenames, sizes) or file content ever leaves the local machine except to the direct peer.
+
+4. User Interface & Experience (UX)
+A. The Dashboard
+- Drop Zone: A clean, centered area with "Liquid" animation effects during drag-and-drop.
+
+Real-time Metrics:
+- Throughput: Live speedometer showing transfer speed in $MB/s$.
+- The Chunk Map: A visual grid showing file "pieces" filling up as they are written to the disk.
+- ETA: Countdown based on the rolling average of the transfer speed.
+
+B. Mobile & Reliability Features
+- Wake Lock API: Prevents the device screen from turning off during long transfers.
+- PWA Support: Installable manifest allowing "Directly" to appear as a native app on the home screen.
+- Persistence: If a connection drops, the OPFS maintains the partial file, allowing for future "Resume" logic.
+
+5. Deployment & Domain Strategy
+- Development Hosting: GitHub Pages (https://[user].github.io/directly/).
+- Production Domain: js.org (https://directly.js.org).
+- Deployment Pipeline: GitHub Actions to auto-deploy the main branch.
+- Secure Context: Forced HTTPS to enable WebRTC, Web Workers, and OPFS functionality.
+
+6. Success MetricsPerformance: 
+- Ability to transfer a $5GB$ file with less than $200MB$ of RAM usage.
+- Speed: Maintain transfer speeds within $15\%$ of the local network's maximum bandwidth.
+- Accessibility: 100% Lighthouse Accessibility score.
